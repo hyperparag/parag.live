@@ -9,11 +9,16 @@ import Cookies from "js-cookie";
 import jwt_decode from "jwt-decode";
 import Link from "next/link";
 
+// The one footer for the whole site: add or change links here only.
 const Footer = () => {
   const [user, setUser] = useState();
+  const [mounted, setMounted] = useState(false);
 
   const usersStringfy = Cookies.get("token");
   useEffect(() => {
+    // Most pages are built ahead of time, so redraw the year in the browser:
+    // otherwise it would stay at the year of the last deploy.
+    setMounted(true);
     if (usersStringfy) {
       const user = jwt_decode(usersStringfy);
       setUser(user);
@@ -174,7 +179,11 @@ const Footer = () => {
             color: "var(--text-muted)",
           }}
         >
-          Copyright &copy; 2009 &ndash; 2026. All rights reserved.
+          Copyright &copy; 2009 &ndash;{" "}
+          <span key={mounted ? "browser" : "build"} suppressHydrationWarning>
+            {new Date().getFullYear()}
+          </span>
+          . All rights reserved.
         </p>
       </div>
     </footer>

@@ -180,7 +180,7 @@ const Terms = () => {
           </p>
           {[
             "You must verify your identity with a valid government photo ID (national ID card or driving licence) before you can post. Using someone else's ID, or a false or altered ID, is not allowed and will lead to a permanent ban.",
-            "Posting in your home city is free. Posting in any other city costs credits. You choose your home city in your profile and can change it once every 30 days.",
+            "Posting in any one single city is free. An ad placed in two or more cities costs credits for each city.",
             "Ads may only be in the categories Community, Dating, Marketplace and Services. Adult content, escort or sexual services, and anything illegal in your country or in the city where you post are not allowed.",
             "We use automatic filters and human review. We may remove any ad, or close any account, at any time if it breaks these rules or the law.",
             "To keep the site free, when our storage is nearly full we automatically delete the oldest ads and their images. Ads and images can be removed without notice.",

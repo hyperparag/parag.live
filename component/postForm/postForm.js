@@ -671,8 +671,8 @@ const PostForm = () => {
     { label: "30 Days ($15)", value: 15 },
   ];
 
-  // Credits per city outside the poster's own (home) city.
-  const OTHER_CITY_RATE = 0.05;
+  // Credits per city on an ad that covers two or more cities.
+  const MULTI_CITY_RATE = POSTING_LIMITS.multiCityRate;
 
   /** The cities this ad will cover, as the server will see them. */
   const selectedCities = () => {
@@ -687,19 +687,14 @@ const PostForm = () => {
     }
   };
 
-  const homeCity = String(users?.address?.city || "")
-    .trim()
-    .toLowerCase();
-
   /**
-   * Mirrors feeForAd() on the server: the boost price, plus a charge for every
-   * city that is not the poster's home city. The home city is free.
+   * Mirrors feeForAd() on the server: the boost price, plus a charge per city
+   * when there are two or more. Any one single city is free.
    */
   const quote = (boostPrice) => {
-    const others = selectedCities().filter(
-      (c) => String(c).trim().toLowerCase() !== homeCity,
-    ).length;
-    return Math.round((Number(boostPrice || 0) + others * OTHER_CITY_RATE) * 100) / 100;
+    const count = selectedCities().length;
+    const cityFee = count > 1 ? count * MULTI_CITY_RATE : 0;
+    return Math.round((Number(boostPrice || 0) + cityFee) * 100) / 100;
   };
 
   const topForDays = ({ target: { value } }) => {
@@ -709,7 +704,21 @@ const PostForm = () => {
 
   useEffect(() => {
     setLocal(quote(value1));
-  }, [router.query.name, value1, users?.address?.city]);
+  }, [router.query.name, value1]);
+
+  // A "State or country" typed with an unlisted city starts off in Location.
+  useEffect(() => {
+    if (!router.isReady) return;
+    const area =
+      router.query.name?.[0] == "local-ads"
+        ? router.query.area
+        : localStorage.getItem("cityArea");
+    if (typeof area === "string" && area) {
+      setState((prev) =>
+        prev.location ? prev : { ...prev, location: area.slice(0, 100) },
+      );
+    }
+  }, [router.isReady]);
 
   const validate = () => {
     const e = {};
@@ -824,15 +833,18 @@ const PostForm = () => {
     })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
-        // The auth middleware answers with an HTTP status and only
-        // { message: "Forbidden" }, never a body `code`, so take it from here.
-        if (res.status === 401 || res.status === 403) body.code = res.status;
+        // Only a rejected sign-in means signing in again. The auth middleware
+        // answers 401, or 403 with just "Forbidden". Other refusals also use
+        // 403 (an unverified ID) and must show their own message instead.
+        body.signInAgain =
+          res.status === 401 ||
+          (res.status === 403 && body.message === "Forbidden");
         return body;
       })
       .then((t) => {
         setLoading(false);
 
-        if (t.code === 401 || t.code === 403) {
+        if (t.signInAgain) {
           message.error({
             type: "error",
             content: "Your session has expired. Please sign in again.",
@@ -863,6 +875,7 @@ const PostForm = () => {
         }
 
         localStorage.removeItem("cities");
+        localStorage.removeItem("cityArea");
 
         // The balance is no longer recalculated here. The server charges the
         // fee when it creates the ad, so writing it back from the browser both
@@ -1269,7 +1282,7 @@ const PostForm = () => {
             <ReactQuill
               value={state.description}
               onChange={log}
-              className='h-[320px]'
+              className='h-[320px] editor-fixed-toolbar'
               modules={modules}
             />
           </div>

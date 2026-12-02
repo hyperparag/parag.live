@@ -17,13 +17,23 @@ const TIERS = [
 const Referral = () => (
   <InfoPage
     title='Referral Rewards'
-    description='Share Parag with friends and earn credits when they join and verify their ID.'
+    description='Share Parag and earn when friends verify their ID, plus 50% of the credits they buy.'
     path='/referral'
   >
     <p style={textStyle}>
-      Share your personal link. When someone joins through it and gets their ID
-      verified, you earn a small reward. You can turn your rewards into credits
-      and use them to post ads.
+      Share your personal link and earn two ways:
+    </p>
+    <ul style={listStyle}>
+      <li style={{ listStyleType: "disc" }}>
+        <b>ID verification reward</b>: when someone joins through your link and
+        gets their ID verified.
+      </li>
+      <li style={{ listStyleType: "disc" }}>
+        <b>50% commission</b>: half of what they pay whenever they buy credits.
+      </li>
+    </ul>
+    <p style={textStyle}>
+      You can turn your earnings into credits and use them to post ads.
     </p>
 
     <h2 style={headingStyle}>1. Get your link</h2>
@@ -37,7 +47,7 @@ const Referral = () => (
       own page.
     </p>
 
-    <h2 style={headingStyle}>2. Earn when they verify</h2>
+    <h2 style={headingStyle}>2. ID verification reward</h2>
     <p style={textStyle}>
       You are paid once for each person who signs up through your link and has
       their ID verified. The more people you bring, the higher the reward per
@@ -68,17 +78,27 @@ const Referral = () => (
       ))}
     </div>
     <p style={textStyle}>
-      You can earn up to 20 of these rewards per day. You also earn 50% of what
-      each person you referred pays when they buy credits.
+      You can earn up to 20 of these rewards per day.
     </p>
 
-    <h2 style={headingStyle}>3. Use your rewards</h2>
+    <h2 style={headingStyle}>3. 50% commission on credit purchases</h2>
     <p style={textStyle}>
-      In your profile, press &quot;Convert to credit&quot;. Credits pay for:
+      When someone you referred buys credits, 50% of what they pay is added to
+      your earnings. This is for every purchase, not only the first one. It is
+      worked out on the money they pay, not on any bonus credit they get, and it
+      costs them nothing extra. A buyer can also type your referral code when
+      buying credits; you get the 50% of that purchase.
+    </p>
+
+    <h2 style={headingStyle}>4. Convert earnings to credit</h2>
+    <p style={textStyle}>
+      In your profile, press &quot;Convert to credit&quot; and enter all or part
+      of your available earnings. Converted credit cannot be turned back into
+      earnings. Credits pay for:
     </p>
     <ul style={listStyle}>
       <li style={{ listStyleType: "disc" }}>
-        Posting an ad in a city other than your home city
+        Posting one ad in two or more cities
       </li>
       <li style={{ listStyleType: "disc" }}>
         Premium ads that stay at the top of the list (7, 14 or 30 days)
@@ -86,7 +106,7 @@ const Referral = () => (
       <li style={{ listStyleType: "disc" }}>Reposting an ad to bring it back to the top</li>
     </ul>
     <p style={textStyle}>
-      Posting in your own home city is always free. See the{" "}
+      Posting in any one single city is always free. See the{" "}
       <Link href='/posting-rules' style={{ color: "var(--accent)" }}>
         posting rules
       </Link>

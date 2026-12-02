@@ -33,8 +33,8 @@ const AboutUs = () => (
 
     <h2 style={headingStyle}>How it works</h2>
     <p style={textStyle}>
-      Create an account, verify your ID, choose your home city and post. Posting
-      in your home city is free. Posting in other cities uses credits.
+      Create an account, verify your ID and post. Posting in any one single city
+      is free. Posting one ad in two or more cities uses credits.
     </p>
 
     <h2 style={headingStyle}>Safety</h2>

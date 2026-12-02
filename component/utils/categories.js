@@ -5,7 +5,8 @@
 // API filters on `subCategory`.
 export const CATEGORIES = ["Community", "Dating", "Marketplace", "Services"];
 
-export const DEFAULT_CATEGORY = "Marketplace";
+// Selected when a city is opened.
+export const DEFAULT_CATEGORY = "Community";
 
 export const CATEGORY_DESCRIPTIONS = {
   Community: "Community and local groups",

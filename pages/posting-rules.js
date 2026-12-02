@@ -135,13 +135,6 @@ const PostingRules = () => {
               . You can post once our team has approved it.
             </li>
             <li style={item}>
-              <strong style={strong}>A home city.</strong> Choose it in{" "}
-              <Link href='/user/edit/me' style={{ color: "var(--accent)" }}>
-                your profile
-              </Link>
-              . You can change it once every 30 days.
-            </li>
-            <li style={item}>
               <strong style={strong}>
                 1 to {L.maxPhotos} photos.
               </strong>{" "}
@@ -163,9 +156,9 @@ const PostingRules = () => {
             </li>
             <li style={item}>
               <strong style={strong}>Enough credits for paid options.</strong>{" "}
-              Posting in your home city is free. Every other city costs $
-              {L.multiCityRate.toFixed(2)} per city (10 other cities = $
-              {(10 * L.multiCityRate).toFixed(2)}). A boost costs $7 for 7 days,
+              Posting in any one single city is free. An ad in two or more
+              cities costs ${L.multiCityRate.toFixed(2)} for each city (10 cities
+              = ${(10 * L.multiCityRate).toFixed(2)}). A boost costs $7 for 7 days,
               $10 for 14 days or $15 for 30 days. Your balance and the total
               charge are shown at the top of the form.{" "}
               <Link

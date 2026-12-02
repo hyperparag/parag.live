@@ -817,3 +817,19 @@ html[data-has-header] .lang-float .themed-select {
 body {
   top: 0 !important;
 }
+
+/* Post editor: the toolbar and the text box share the editor's height, so only
+   the text scrolls. The text box used to be 100% high *plus* the toolbar, and
+   typing near the end scrolled the toolbar out of sight. */
+.quill.editor-fixed-toolbar {
+  display: flex;
+  flex-direction: column;
+}
+.quill.editor-fixed-toolbar .ql-toolbar {
+  flex: 0 0 auto;
+}
+.quill.editor-fixed-toolbar .ql-container {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}

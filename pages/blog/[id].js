@@ -5,7 +5,10 @@ const Footer = dynamic(() => import("@/component/footer/footer"));
 const Header = dynamic(() => import("@/component/header/header"));
 import style from "../../styles/moduleCss/blogDetails.module.css";
 import axios from "axios";
-import LanguageSwitcher from "@/component/translate/LanguageSwitcher";
+import {
+  usePostTranslation,
+  PostTranslateSelect,
+} from "@/component/translate/PostTranslate";
 import { useRouter } from "next/router";
 
 const BlogDetails = () => {
@@ -14,6 +17,10 @@ const BlogDetails = () => {
   const [blog, setBlogs] = useState([]);
   const [ads, setAds] = useState([]);
   const [isloading, setIsLoading] = useState(false);
+  const translation = usePostTranslation({
+    title: blog?.title,
+    html: blog?.desc,
+  });
 
   async function getUser() {
     try {
@@ -117,21 +124,25 @@ const BlogDetails = () => {
               )}
               <br />
               <h1
-                className='text-2xl font-bold'
+                key={`title-${translation.version}`}
+                {...translation.contentProps}
+                className={`text-2xl font-bold ${translation.protect}`}
                 style={{ color: "var(--text)" }}
               >
-                {blog?.title}
+                {translation.title}
                 <br className='block sm:hidden ' />
                 <span className='text-sm font-normal'></span>
               </h1>
               <div style={{ margin: "8px 0 12px" }}>
-                <LanguageSwitcher compact />
+                <PostTranslateSelect translation={translation} />
               </div>
 
               <div
-                className={style.desc}
+                key={`body-${translation.version}`}
+                {...translation.contentProps}
+                className={`${style.desc} ${translation.protect}`}
                 dangerouslySetInnerHTML={{
-                  __html: blog?.desc,
+                  __html: translation.html,
                 }}
               ></div>
             </div>

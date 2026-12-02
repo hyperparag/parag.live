@@ -6,10 +6,10 @@ import { api, jsonAuthHeaders } from "@/component/utils/api";
 import CitySearch from "@/component/search/CitySearch";
 
 /**
- * Lets a user choose their home city. Ads in the home city are free; ads in any
- * other city cost credits. After the first choice it can be changed only once
- * every 30 days, so the city is picked from the search box (same spelling as
- * the city pages) instead of being typed by hand.
+ * Lets a user choose the city shown on their profile. It does not change what an
+ * ad costs: any one single city is free. After the first choice it can be
+ * changed only once every 30 days, so the city is picked from the search box
+ * (same spelling as the city pages) instead of being typed by hand.
  */
 const HomeCityCard = ({ users, onSaved }) => {
   const { data: session } = useSession();
@@ -43,7 +43,7 @@ const HomeCityCard = ({ users, onSaved }) => {
         { city: city.trim(), country: country.trim() },
         { headers: jsonAuthHeaders(session) },
       );
-      Swal.fire("Saved", "Your home city is set.", "success");
+      Swal.fire("Saved", "Your city is set.", "success");
       if (onSaved) onSaved();
     } catch (error) {
       Swal.fire(
@@ -67,11 +67,11 @@ const HomeCityCard = ({ users, onSaved }) => {
       }}
     >
       <h2 style={{ fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>
-        Home city
+        Your city
       </h2>
       <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem" }}>
-        Posting in your home city is free. Posting in any other city uses
-        credits. You can change your home city once every 30 days.
+        Shown on your profile. Posting in any one single city is free, wherever
+        you live. You can change your city once every 30 days.
       </p>
       <div style={{ marginTop: 12, maxWidth: 520 }}>
         <CitySearch

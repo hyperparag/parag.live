@@ -80,13 +80,14 @@ function loadWidget() {
 }
 
 /**
- * `compact` renders a small "Translate" select for post and blog pages.
+ * Changes the language of the whole site. (Post and blog pages translate just
+ * their own text with PostTranslate.js.)
  * `inline` renders just the select, for the header (desktop nav and mobile menu).
- * Without either, a floating language button is shown. Pages that have the
+ * Without it, a floating language button is shown. Pages that have the
  * header hide it (see `.lang-float` in globals.css), so it no longer sits on top
  * of the scroll-to-top button; it only stays on pages without a header.
  */
-const LanguageSwitcher = ({ compact = false, inline = false }) => {
+const LanguageSwitcher = ({ inline = false }) => {
   const [current, setCurrent] = useState("");
 
   useEffect(() => {
@@ -127,20 +128,6 @@ const LanguageSwitcher = ({ compact = false, inline = false }) => {
       ))}
     </select>
   );
-
-  if (compact) {
-    return (
-      <span
-        className='notranslate'
-        style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-      >
-        <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
-          Translate:
-        </span>
-        {select}
-      </span>
-    );
-  }
 
   if (inline) return select;
 

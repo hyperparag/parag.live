@@ -612,7 +612,7 @@ const UpdatePost = () => {
               <ReactQuill
                 value={state.description}
                 onChange={log}
-                className='h-[320px]'
+                className='h-[320px] editor-fixed-toolbar'
                 modules={modules}
               />
             </div>

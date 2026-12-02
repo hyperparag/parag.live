@@ -407,8 +407,9 @@ const Dashboards = () => {
                     fontSize: "0.78rem",
                   }}
                 >
-                  Share it. When someone buys credits with your code, 50% of
-                  what they pay is added to your earnings. You can convert
+                  Share it and earn two ways: a reward ($0.05 to $0.20) when
+                  someone joins with your link and verifies their ID, and 50% of
+                  what they pay whenever they buy credits. You can convert
                   earnings into posting credit any time.
                 </p>
               </div>

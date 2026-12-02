@@ -4,6 +4,7 @@ const Footer = dynamic(() => import("@/component/footer/footer"));
 import { Inter } from "next/font/google";
 import Link from "next/link";
 import ScrollToTop from "react-scroll-to-top";
+import CategoryGuide from "@/component/home/CategoryGuide";
 
 const Index = dynamic(() => import("@/component/countries"));
 const Header2 = dynamic(() => import("@/component/header/header2"));
@@ -15,15 +16,10 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Parag - Free Local Classifieds</title>
+        <title>Parag - Live Classifieds Directory</title>
         <meta
           name='description'
           content='Parag is a free local classifieds site for community, dating, marketplace and services, in cities around the world.'
-        />
-        <title> Parag - Live Classifieds Directory </title>
-        <meta
-          name='description'
-          content='Parag is a live classifieds directory featuring legal betting, an open community, casual dating, a B2B marketplace, and service listings.'
         />
         <meta name='viewport' content='width=device-width, initial-scale=1' />
         <link
@@ -31,11 +27,7 @@ export default function Home() {
           rel='canonical'
           href={`https://parag.live/`}
         />{" "}
-        <meta
-          name='title'
-          content='Parag - Free Local Classifieds'
-          content='Parag - Live Classifieds Directory'
-        />
+        <meta name='title' content='Parag - Live Classifieds Directory' />
         <meta name='keywords' content='' />
         <link rel='icon' href='/favicon.ico' />
         <meta
@@ -52,7 +44,7 @@ export default function Home() {
         >
           <Search />
           <Index />
-
+          <CategoryGuide />
         </div>
 
         <ScrollToTop smooth />

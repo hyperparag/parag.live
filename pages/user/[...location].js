@@ -7,20 +7,22 @@ const Header = dynamic(() => import("@/component/header/header"));
 import style from "../../styles/moduleCss/location.module.css";
 import { BsArrowRight } from "react-icons/bs";
 import Head from "next/head";
-import cities from "../../public/usa.json";
 import CitySearch from "@/component/search/CitySearch";
 
 /**
- * Pick where to post: search any city, or browse by country > state > city.
+ * Pick where to post: search any city, browse by country > state > city, or
+ * type a city that is not listed.
  *
- * The US list is the original one (public/usa.json). Every other country comes
- * from /public/world/{code}.json ([[state, [cities]], ...]), the same lists the
- * home page browses, loaded only when that country is opened. Both are turned
- * into the same shape: [{ _id, name, children: [{ _id, name }] }].
+ * Every country comes from /public/world/{code}.json ([[state, [cities]], ...]),
+ * the same lists the home page browses and counts, loaded only when that country
+ * is opened. They are turned into [{ _id, name, children: [{ _id, name }] }].
+ *
+ * Ads are matched by city name, so a name used in several states (Springfield)
+ * is sent, and charged, once. The "Selected" number still counts every ticked
+ * place, so that "Select All" agrees with the number beside the country.
  */
 
 const US = "US";
-const usRegions = cities?.[0]?.children || [];
 
 const toRegions = (code, list) =>
   list.map(([name, places], i) => ({
@@ -38,7 +40,7 @@ const Location = () => {
   const [state, setState] = useState([]); // cities picked for a multi-city post
   const [countries, setCountries] = useState([]);
   const [code, setCode] = useState(US);
-  const [loaded, setLoaded] = useState({ code: "", data: null }); // non-US country
+  const [loaded, setLoaded] = useState({ code: "", data: null }); // open country
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
@@ -51,7 +53,6 @@ const Location = () => {
   }, []);
 
   useEffect(() => {
-    if (code === US) return undefined;
     let cancelled = false;
     setLoadError("");
     fetch(`/world/${code}.json`)
@@ -66,26 +67,50 @@ const Location = () => {
     };
   }, [code]);
 
-  const regions = useMemo(() => {
-    if (code === US) return usRegions;
-    return loaded.code === code && loaded.data ? toRegions(code, loaded.data) : null;
-  }, [code, loaded]);
+  const regions = useMemo(
+    () =>
+      loaded.code === code && loaded.data ? toRegions(code, loaded.data) : null,
+    [code, loaded],
+  );
 
   const countryName = countries.find((c) => c.c === code)?.n || "United States";
 
   // Multi-city picks are kept by city name: ads are matched by city name.
   const picked = useMemo(() => new Set(state.map((c) => c.name)), [state]);
 
+  const allCities = useMemo(
+    () => (regions ? regions.flatMap((r) => r.children) : []),
+    [regions],
+  );
+
+  // How many places in the open country carry each name.
+  const placesByName = useMemo(() => {
+    const counts = new Map();
+    allCities.forEach((c) => counts.set(c.name, (counts.get(c.name) || 0) + 1));
+    return counts;
+  }, [allCities]);
+
+  // pick.places is { countryCode: number of ticked places with this name }.
+  const placesHere = (name) =>
+    placesByName.has(name) ? { [code]: placesByName.get(name) } : {};
+
+  const selectedCount = state.reduce(
+    (sum, c) =>
+      sum + (Object.values(c.places || {}).reduce((a, b) => a + b, 0) || 1),
+    0,
+  );
+
   const addCities = (list) =>
     setState((prev) => {
-      const have = new Set(prev.map((c) => c.name));
-      const fresh = [];
+      const next = new Map(prev.map((c) => [c.name, c]));
       list.forEach((c) => {
-        if (have.has(c.name)) return;
-        have.add(c.name);
-        fresh.push({ _id: c._id, name: c.name, isChecked: true });
+        const old = next.get(c.name);
+        next.set(c.name, {
+          ...(old || { _id: c._id, name: c.name, isChecked: true }),
+          places: { ...old?.places, ...placesHere(c.name) },
+        });
       });
-      return fresh.length ? [...prev, ...fresh] : prev;
+      return [...next.values()];
     });
 
   const removeCities = (list) => {
@@ -97,31 +122,56 @@ const Location = () => {
 
   const toggleCity = (d) => toggleGroup([d], !picked.has(d.name));
 
+  // "State or country" typed for cities that are not listed; the post form puts
+  // it in the ad's Location field.
   const citiesName = () => {
     localStorage.setItem("cities", JSON.stringify(state.map((a) => a.name)));
+    const areas = [...new Set(state.map((a) => a.area).filter(Boolean))];
+    if (areas.length) localStorage.setItem("cityArea", areas.join(", "));
+    else localStorage.removeItem("cityArea");
   };
 
   const isMultiple = router?.query?.location?.[0] == "multiple-city-ads";
 
-  const allCities = useMemo(
-    () => (regions ? regions.flatMap((r) => r.children) : []),
-    [regions],
-  );
   const allPicked = allCities.length > 0 && allCities.every((c) => picked.has(c.name));
 
   // A city from the search box. It can be any city in the world, listed or not:
   // ads are matched by city name.
   const [added, setAdded] = useState("");
-  const addSearchedCity = (city) => {
+  const addSearchedCity = (city, area = "") => {
     const name = city.name;
     if (isMultiple) {
       if (!state.find((c) => c.name.toLowerCase() === name.toLowerCase())) {
-        setState([...state, { _id: `custom-${name}`, name, isChecked: true }]);
+        setState([
+          ...state,
+          {
+            _id: `custom-${name}`,
+            name,
+            area,
+            places: placesHere(name),
+            isChecked: true,
+          },
+        ]);
       }
       setAdded(name);
     } else {
-      router.push(`/posts/${router?.query?.location?.[0]}/${encodeURIComponent(name)}`);
+      const query = area ? `?area=${encodeURIComponent(area)}` : "";
+      router.push(
+        `/posts/${router?.query?.location?.[0]}/${encodeURIComponent(name)}${query}`,
+      );
     }
+  };
+
+  // The same "any city" box as on the home page, for posting.
+  const [customCity, setCustomCity] = useState("");
+  const [customArea, setCustomArea] = useState("");
+  const addTypedCity = (e) => {
+    e.preventDefault();
+    const name = customCity.trim().replace(/\s+/g, " ");
+    if (!name) return;
+    addSearchedCity({ name }, customArea.trim().slice(0, 100));
+    setCustomCity("");
+    setCustomArea("");
   };
 
   return (
@@ -156,8 +206,14 @@ const Location = () => {
           </div>
           <p className='text-sm' style={{color: "var(--text-secondary)"}}>
             Selected:{" "}
-            <span className='font-bold' style={{color: "var(--accent)"}}>{state.length}</span>{" "}
+            <span className='font-bold' style={{color: "var(--accent)"}}>{selectedCount}</span>{" "}
             cities
+            {selectedCount > state.length && (
+              <span className='block text-xs' style={{color: "var(--text-muted)"}}>
+                Cities with the same name share one page, so you pay for{" "}
+                {state.length} names.
+              </span>
+            )}
           </p>
         </div>
       )}
@@ -173,7 +229,7 @@ const Location = () => {
           />
           {isMultiple && added && (
             <p className='text-sm mt-2' style={{ color: "var(--success)" }}>
-              Added {added}. Selected: {state.length}.
+              Added {added}. Selected: {selectedCount}.
             </p>
           )}
         </div>
@@ -291,6 +347,44 @@ const Location = () => {
             ))}
           </div>
         )}
+
+        <form
+          onSubmit={addTypedCity}
+          className='mt-6 rounded-xl p-5'
+          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
+        >
+          <h2 className='font-bold mb-1' style={{ color: "var(--text)" }}>
+            Post in any city
+          </h2>
+          <p className='text-sm mb-3' style={{ color: "var(--text-secondary)" }}>
+            Your city or town is not in the list? Type it. Your ad is shown for
+            the city name you enter.
+          </p>
+          <div className='flex flex-wrap gap-2'>
+            <input
+              className='themed-input'
+              name='customCity'
+              placeholder='City'
+              required
+              maxLength={80}
+              value={customCity}
+              onChange={(e) => setCustomCity(e.target.value)}
+              style={{ flex: "1 1 180px" }}
+            />
+            <input
+              className='themed-input'
+              name='customArea'
+              placeholder='State or country (optional)'
+              maxLength={100}
+              value={customArea}
+              onChange={(e) => setCustomArea(e.target.value)}
+              style={{ flex: "1 1 180px" }}
+            />
+            <button className='btn-accent' type='submit'>
+              {isMultiple ? "Add city" : "Post here"}
+            </button>
+          </div>
+        </form>
       </div>
 
       <Footer />

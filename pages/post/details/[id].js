@@ -16,7 +16,10 @@ import Header from "@/component/header/header";
 import TopLinksBar from "@/component/header/TopLinksBar";
 import { api } from "@/component/utils/api";
 import { formatAdLocation } from "@/component/utils/adLocation";
-import LanguageSwitcher from "@/component/translate/LanguageSwitcher";
+import {
+  usePostTranslation,
+  PostTranslateSelect,
+} from "@/component/translate/PostTranslate";
 
 const myLink = process.env.NEXT_PUBLIC_OFFERLINK;
 
@@ -132,6 +135,10 @@ const Details = () => {
   const meta = findPostMeta(router.query);
   const words = rainbow?.text?.split(" ");
   const cleanDescription = stripLinks(postDetails?.description);
+  const translation = usePostTranslation({
+    title: postDetails?.name,
+    html: cleanDescription,
+  });
 
   return (
     <div className='page-bg'>
@@ -186,19 +193,21 @@ const Details = () => {
           ) : (
             <>
               <h1
+                key={`title-${translation.version}`}
+                {...translation.contentProps}
                 style={{
                   fontSize: "1.25rem",
                   fontWeight: 700,
                   color: "var(--text)",
                   marginBottom: "16px",
                 }}
-                className='sm:text-2xl'
+                className={`sm:text-2xl ${translation.protect}`}
               >
-                {postDetails?.name}
+                {translation.title}
               </h1>
 
               <div style={{ marginBottom: "12px" }}>
-                <LanguageSwitcher compact />
+                <PostTranslateSelect translation={translation} />
               </div>
 
               {formatAdLocation(postDetails) && (
@@ -267,7 +276,7 @@ const Details = () => {
                 )}
               </div>
 
-              {/* Scam alert */}
+              {/* Safety warning */}
               <div
                 style={{
                   border: "2px dashed var(--error)",
@@ -288,18 +297,39 @@ const Details = () => {
                 >
                   SCAM Alert !!!!!
                 </h2>
-                <p
+                <ul
                   style={{
                     color: "var(--text-secondary)",
                     fontSize: "0.85rem",
                     fontWeight: 500,
+                    textAlign: "left",
+                    listStyle: "disc",
+                    paddingLeft: "20px",
+                    lineHeight: 1.7,
                   }}
                 >
-                  If the ad poster asks for money, credit card info, cashapp, gift
-                  card or tell you to verify in another website, consider its a
-                  SCAM !
-                  <br />
-                  Don&apos;t pay anything before you meet the seller in person!
+                  <li>
+                    This ad was posted by a user. Parag and its team did not
+                    create or verify it.
+                  </li>
+                  <li>
+                    Before you pay, contact or make a deal, check the seller and
+                    the details yourself. You do so at your own responsibility.
+                  </li>
+                  <li>
+                    Parag and its team are not responsible for any transaction,
+                    fraud or problem.
+                  </li>
+                </ul>
+                <p
+                  style={{
+                    color: "var(--text)",
+                    fontSize: "0.9rem",
+                    fontWeight: 700,
+                    marginTop: "10px",
+                  }}
+                >
+                  Always remember: &ldquo;Prevention is better than cure.&rdquo;
                 </p>
               </div>
 
@@ -330,8 +360,11 @@ const Details = () => {
               {/* Description + Images */}
               <div className='flex flex-col-reverse gap-5 items-start sm:flex-row sm:grid sm:grid-cols-2'>
                 <div
+                  key={`body-${translation.version}`}
+                  {...translation.contentProps}
+                  className={translation.protect}
                   style={{ color: "var(--text-secondary)", lineHeight: 1.7 }}
-                  dangerouslySetInnerHTML={{ __html: cleanDescription }}
+                  dangerouslySetInnerHTML={{ __html: translation.html }}
                 ></div>
 
                 <div className='grid grid-cols-2' style={{ gap: "8px" }}>

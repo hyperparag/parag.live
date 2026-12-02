@@ -1,0 +1,11 @@
+User-agent: Mediapartners-Google
+Disallow:
+User-agent: *
+Disallow: /search?q=
+Allow: /
+Sitemap: https://parag.live/sitemap.xml
+Sitemap: https://parag.live/sitemap-posts.xml
+Sitemap: https://parag.live/sitemap-posts-second.xml
+Sitemap: https://parag.live/sitemap-posts-third.xml
+Sitemap: https://parag.live/sitemap-posts-fourth.xml
+Sitemap: https://parag.live/sitemap-blogs.xml
