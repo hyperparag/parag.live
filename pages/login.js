@@ -9,6 +9,14 @@ import Cookies from "js-cookie";
 const Footer = dynamic(() => import("@/component/footer/footer2"));
 import axios from "axios";
 
+// Reasons sent back by the Google sign-in (see pages/api/auth/[...nextauth].js).
+const authErrorMessages = {
+  GoogleRejected: "Google sign-in was rejected. Please try again.",
+  AccessDenied: "Google sign-in was rejected. Please try again.",
+  SignInUnavailable:
+    "We couldn't sign you in right now. Please try again in a few minutes.",
+};
+
 const initialState = {
   email: "",
   password: "",
@@ -20,6 +28,11 @@ const Login = () => {
   const router = useRouter();
   const [state, setState] = useState(initialState);
   const [isLoading, setIsLoading] = useState(false);
+
+  const authError = router.query.error
+    ? authErrorMessages[router.query.error] ||
+      "Sign-in failed. Please try again."
+    : "";
 
   const dispatch = (e) => {
     setState({ ...state, [e.type]: e.payload });
@@ -192,7 +205,7 @@ const Login = () => {
               </Link>
             </p>
 
-            {state.emailError && (
+            {(state.emailError || authError) && (
               <p
                 style={{
                   fontSize: "0.8rem",
@@ -201,7 +214,7 @@ const Login = () => {
                   marginTop: "12px",
                 }}
               >
-                {state.emailError}
+                {state.emailError || authError}
               </p>
             )}
           </div>

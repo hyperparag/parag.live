@@ -64,8 +64,20 @@ export const authOptions = {
         user.accessToken = response.data.token;
         return true;
       } catch (error) {
-        console.error("Backend sign-in failed:", error?.response?.status);
-        return false;
+        const status = error?.response?.status;
+        console.error(
+          "Backend sign-in failed:",
+          status,
+          error?.response?.data?.message,
+          error?.code,
+        );
+        // Still a refusal, but send the visitor back to the login page with a
+        // reason. Returning false dropped them on the home page with no message.
+        // 401 = the backend rejected the Google token; anything else (500, no
+        // answer, unexpected reply) = the backend could not sign them in.
+        return status === 401
+          ? "/login?error=GoogleRejected"
+          : "/login?error=SignInUnavailable";
       }
     },
     async jwt({ token, user }) {
@@ -79,7 +91,8 @@ export const authOptions = {
 
   pages: {
     signIn: "/login",
-    error: "/",
+    // Any NextAuth error lands on the login page, which shows a message.
+    error: "/login",
   },
 };
 

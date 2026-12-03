@@ -5,7 +5,8 @@ import InfoPage, {
   listStyle,
 } from "@/component/layout/InfoPage";
 
-const DMCA_EMAIL = "dmca@parag.live";
+// There is no separate dmca@ mailbox: notices and counter-notices go to support.
+const DMCA_EMAIL = "support@parag.live";
 
 const Dmca = () => (
   <InfoPage
