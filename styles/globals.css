@@ -124,6 +124,10 @@ a {
   transition: all 0.2s ease;
   display: inline-flex;
   align-items: center;
+  /* Without this the label sticks to the left when a form stretches the
+     button to full width. */
+  justify-content: center;
+  text-align: center;
   gap: 8px;
 }
 .btn-accent:hover {
@@ -141,6 +145,7 @@ a {
   font-weight: 500;
   font-size: 0.875rem;
   cursor: pointer;
+  text-align: center;
   transition: all 0.2s ease;
 }
 .btn-ghost:hover {
@@ -158,6 +163,7 @@ a {
   font-weight: 500;
   font-size: 0.875rem;
   cursor: pointer;
+  text-align: center;
   transition: all 0.2s ease;
 }
 .btn-secondary:hover {
