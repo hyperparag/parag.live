@@ -7,6 +7,7 @@ import { FcGoogle } from "react-icons/fc";
 import { signIn } from "next-auth/react";
 import Cookies from "js-cookie";
 const Footer = dynamic(() => import("@/component/footer/footer2"));
+const Header = dynamic(() => import("@/component/header/header"));
 import axios from "axios";
 
 // Reasons sent back by the Google sign-in (see pages/api/auth/[...nextauth].js).
@@ -69,6 +70,7 @@ const Login = () => {
         <link rel='icon' href='/logo.png' />
         <title>Login – PARAG</title>
       </Head>
+      <Header />
 
       <div
         style={{

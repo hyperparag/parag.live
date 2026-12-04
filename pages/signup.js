@@ -8,6 +8,7 @@ import { signIn } from "next-auth/react";
 import React, { useState } from "react";
 import { api } from "@/component/utils/api";
 const Footer = dynamic(() => import("@/component/footer/footer2"));
+const Header = dynamic(() => import("@/component/header/header"));
 
 const initialState = {
   firstName: "",
@@ -70,6 +71,7 @@ const Signup = () => {
         <link rel='icon' href='/logo.png' />
         <title>Sign up | Parag</title>
       </Head>
+      <Header />
       <div
         style={{
           flex: 1,
